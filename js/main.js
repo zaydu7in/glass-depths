@@ -10,6 +10,7 @@ const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
 const vaseInventory = document.getElementById("vase-inventory");
+const inventoryEmptyState = document.getElementById("inventory-empty-state");
 const shardCount = document.getElementById("shard-count");
 const attemptCount = document.getElementById("attempt-count");
 const searchFeedback = document.getElementById("search-feedback");
@@ -98,6 +99,14 @@ function renderVaseInventory() {
   }
 
   vaseInventory.replaceChildren();
+  if (foundVases.length === 0) {
+    inventoryEmptyState.textContent = "Инвентарь пуст: найдите первую вазу.";
+  } else if (inventoryGroups.length === 0) {
+    inventoryEmptyState.textContent = "Нет ваз выбранной редкости.";
+  } else {
+    inventoryEmptyState.textContent = "";
+  }
+
   for (const { type, rarity, count } of inventoryGroups) {
     const item = document.createElement("li");
     const button = document.createElement("button");
@@ -183,4 +192,7 @@ resetButton.addEventListener("click", () => {
   shardCount.textContent = "0";
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
+  renderVaseInventory();
 });
+
+renderVaseInventory();

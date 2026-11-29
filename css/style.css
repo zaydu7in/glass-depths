@@ -155,6 +155,12 @@ h1 {
   outline-offset: 3px;
 }
 
+.inventory__empty {
+  min-height: 1.6em;
+  margin: 12px 0 0;
+  color: #b9d9d1;
+}
+
 .vase-details {
   margin-top: 20px;
   padding-top: 20px;
