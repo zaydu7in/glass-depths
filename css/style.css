@@ -90,7 +90,10 @@ h1 {
 
 .action-button[aria-disabled="true"] {
   background-color: #a5a699;
-  cursor: wait;
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
 }
 
 .action-button--secondary {

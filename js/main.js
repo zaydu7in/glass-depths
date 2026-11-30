@@ -9,6 +9,7 @@ const resetButton = document.getElementById("reset-expedition");
 const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
+const energyCount = document.getElementById("energy-count");
 const vaseInventory = document.getElementById("vase-inventory");
 const inventoryEmptyState = document.getElementById("inventory-empty-state");
 const shardCount = document.getElementById("shard-count");
@@ -20,6 +21,8 @@ const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
 const closeVaseDetailsButton = document.getElementById("close-vase-details");
 
+const STARTING_ENERGY = 10;
+const SEARCH_ENERGY_COST = 2;
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -53,12 +56,19 @@ const VASE_TYPES = [
 ];
 
 const foundVases = [];
+let energy = STARTING_ENERGY;
 let foundShards = 0;
 let searchAttempts = 0;
 let searchTimer = null;
 let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedRarity = "all";
+
+function updateSearchAvailability() {
+  const isUnavailable = searchTimer !== null || energy < SEARCH_ENERGY_COST;
+  searchButton.disabled = isUnavailable;
+  searchButton.setAttribute("aria-disabled", String(isUnavailable));
+}
 
 function rollVaseRarity(randomValue = Math.random()) {
   let upperBound = 0;
@@ -147,11 +157,12 @@ startButton.addEventListener("click", () => {
 });
 
 searchButton.addEventListener("click", () => {
-  if (searchTimer !== null) {
+  if (searchTimer !== null || energy < SEARCH_ENERGY_COST) {
     return;
   }
 
-  searchButton.setAttribute("aria-disabled", "true");
+  energy -= SEARCH_ENERGY_COST;
+  energyCount.textContent = String(energy);
   searchProgress.hidden = false;
   searchTimer = setTimeout(() => {
     searchAttempts += 1;
@@ -172,16 +183,18 @@ searchButton.addEventListener("click", () => {
       searchFeedback.textContent = "Поиск завершён: ничего не найдено. Попробуйте ещё раз.";
     }
     searchTimer = null;
-    searchButton.removeAttribute("aria-disabled");
+    updateSearchAvailability();
     searchProgress.hidden = true;
   }, 300);
+  updateSearchAvailability();
 });
 
 resetButton.addEventListener("click", () => {
   clearTimeout(searchTimer);
   searchTimer = null;
-  searchButton.removeAttribute("aria-disabled");
   searchProgress.hidden = true;
+  energy = STARTING_ENERGY;
+  energyCount.textContent = String(energy);
   foundVases.length = 0;
   vaseInventory.replaceChildren();
   vaseDetails.hidden = true;
@@ -193,6 +206,8 @@ resetButton.addEventListener("click", () => {
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
   renderVaseInventory();
+  updateSearchAvailability();
 });
 
 renderVaseInventory();
+updateSearchAvailability();
