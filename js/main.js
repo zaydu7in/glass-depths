@@ -6,6 +6,7 @@ const expeditionTitle = document.getElementById("expedition-title");
 const startButton = document.getElementById("start-expedition");
 const searchButton = document.getElementById("search-vase");
 const resetButton = document.getElementById("reset-expedition");
+const restButton = document.getElementById("rest");
 const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
@@ -23,6 +24,7 @@ const closeVaseDetailsButton = document.getElementById("close-vase-details");
 
 const STARTING_ENERGY = 10;
 const SEARCH_ENERGY_COST = 2;
+const REST_ENERGY_RECOVERY = 4;
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -64,10 +66,14 @@ let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedRarity = "all";
 
-function updateSearchAvailability() {
-  const isUnavailable = searchTimer !== null || energy < SEARCH_ENERGY_COST;
-  searchButton.disabled = isUnavailable;
-  searchButton.setAttribute("aria-disabled", String(isUnavailable));
+function updateActionAvailability() {
+  const searchUnavailable = searchTimer !== null || energy < SEARCH_ENERGY_COST;
+  searchButton.disabled = searchUnavailable;
+  searchButton.setAttribute("aria-disabled", String(searchUnavailable));
+
+  const restUnavailable = searchTimer !== null || energy >= STARTING_ENERGY;
+  restButton.disabled = restUnavailable;
+  restButton.setAttribute("aria-disabled", String(restUnavailable));
 }
 
 function rollVaseRarity(randomValue = Math.random()) {
@@ -150,6 +156,17 @@ sortInventoryButton.addEventListener("click", () => {
   renderVaseInventory();
 });
 
+restButton.addEventListener("click", () => {
+  if (searchTimer !== null || energy >= STARTING_ENERGY) {
+    return;
+  }
+
+  energy = Math.min(STARTING_ENERGY, energy + REST_ENERGY_RECOVERY);
+  energyCount.textContent = String(energy);
+  searchFeedback.textContent = "Отдых восстановил энергию.";
+  updateActionAvailability();
+});
+
 startButton.addEventListener("click", () => {
   introScreen.hidden = true;
   expeditionScreen.hidden = false;
@@ -183,10 +200,10 @@ searchButton.addEventListener("click", () => {
       searchFeedback.textContent = "Поиск завершён: ничего не найдено. Попробуйте ещё раз.";
     }
     searchTimer = null;
-    updateSearchAvailability();
+    updateActionAvailability();
     searchProgress.hidden = true;
   }, 300);
-  updateSearchAvailability();
+  updateActionAvailability();
 });
 
 resetButton.addEventListener("click", () => {
@@ -206,8 +223,8 @@ resetButton.addEventListener("click", () => {
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
   renderVaseInventory();
-  updateSearchAvailability();
+  updateActionAvailability();
 });
 
 renderVaseInventory();
-updateSearchAvailability();
+updateActionAvailability();
