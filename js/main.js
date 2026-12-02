@@ -25,6 +25,7 @@ const closeVaseDetailsButton = document.getElementById("close-vase-details");
 const STARTING_ENERGY = 10;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
+const REST_DURATION = 300;
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -61,17 +62,17 @@ const foundVases = [];
 let energy = STARTING_ENERGY;
 let foundShards = 0;
 let searchAttempts = 0;
-let searchTimer = null;
+let activeActionTimer = null;
 let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedRarity = "all";
 
 function updateActionAvailability() {
-  const searchUnavailable = searchTimer !== null || energy < SEARCH_ENERGY_COST;
+  const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST;
   searchButton.disabled = searchUnavailable;
   searchButton.setAttribute("aria-disabled", String(searchUnavailable));
 
-  const restUnavailable = searchTimer !== null || energy >= STARTING_ENERGY;
+  const restUnavailable = activeActionTimer !== null || energy >= STARTING_ENERGY;
   restButton.disabled = restUnavailable;
   restButton.setAttribute("aria-disabled", String(restUnavailable));
 }
@@ -157,13 +158,21 @@ sortInventoryButton.addEventListener("click", () => {
 });
 
 restButton.addEventListener("click", () => {
-  if (searchTimer !== null || energy >= STARTING_ENERGY) {
+  if (activeActionTimer !== null || energy >= STARTING_ENERGY) {
     return;
   }
 
-  energy = Math.min(STARTING_ENERGY, energy + REST_ENERGY_RECOVERY);
-  energyCount.textContent = String(energy);
-  searchFeedback.textContent = "Отдых восстановил энергию.";
+  searchProgress.textContent = "Идёт отдых…";
+  searchProgress.hidden = false;
+  activeActionTimer = setTimeout(() => {
+    energy = Math.min(STARTING_ENERGY, energy + REST_ENERGY_RECOVERY);
+    energyCount.textContent = String(energy);
+    searchFeedback.textContent = "Отдых восстановил энергию.";
+    activeActionTimer = null;
+    searchProgress.hidden = true;
+    searchProgress.textContent = "Идёт поиск…";
+    updateActionAvailability();
+  }, REST_DURATION);
   updateActionAvailability();
 });
 
@@ -174,14 +183,15 @@ startButton.addEventListener("click", () => {
 });
 
 searchButton.addEventListener("click", () => {
-  if (searchTimer !== null || energy < SEARCH_ENERGY_COST) {
+  if (activeActionTimer !== null || energy < SEARCH_ENERGY_COST) {
     return;
   }
 
   energy -= SEARCH_ENERGY_COST;
   energyCount.textContent = String(energy);
+  searchProgress.textContent = "Идёт поиск…";
   searchProgress.hidden = false;
-  searchTimer = setTimeout(() => {
+  activeActionTimer = setTimeout(() => {
     searchAttempts += 1;
     attemptCount.textContent = String(searchAttempts);
     const searchRoll = Math.random();
@@ -199,7 +209,7 @@ searchButton.addEventListener("click", () => {
     } else {
       searchFeedback.textContent = "Поиск завершён: ничего не найдено. Попробуйте ещё раз.";
     }
-    searchTimer = null;
+    activeActionTimer = null;
     updateActionAvailability();
     searchProgress.hidden = true;
   }, 300);
@@ -207,9 +217,10 @@ searchButton.addEventListener("click", () => {
 });
 
 resetButton.addEventListener("click", () => {
-  clearTimeout(searchTimer);
-  searchTimer = null;
+  clearTimeout(activeActionTimer);
+  activeActionTimer = null;
   searchProgress.hidden = true;
+  searchProgress.textContent = "Идёт поиск…";
   energy = STARTING_ENERGY;
   energyCount.textContent = String(energy);
   foundVases.length = 0;
