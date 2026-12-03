@@ -11,6 +11,8 @@ const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
 const energyCount = document.getElementById("energy-count");
+const toolName = document.getElementById("tool-name");
+const toolDurability = document.getElementById("tool-durability");
 const vaseInventory = document.getElementById("vase-inventory");
 const inventoryEmptyState = document.getElementById("inventory-empty-state");
 const shardCount = document.getElementById("shard-count");
@@ -22,6 +24,10 @@ const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
 const closeVaseDetailsButton = document.getElementById("close-vase-details");
 
+const STARTING_TOOL = {
+  name: "Шахтёрская кирка",
+  durability: 6,
+};
 const STARTING_ENERGY = 10;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
@@ -60,12 +66,18 @@ const VASE_TYPES = [
 
 const foundVases = [];
 let energy = STARTING_ENERGY;
+let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
 let searchAttempts = 0;
 let activeActionTimer = null;
 let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedRarity = "all";
+
+function renderTool() {
+  toolName.textContent = STARTING_TOOL.name;
+  toolDurability.textContent = String(currentToolDurability);
+}
 
 function updateActionAvailability() {
   const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST;
@@ -223,6 +235,8 @@ resetButton.addEventListener("click", () => {
   searchProgress.textContent = "Идёт поиск…";
   energy = STARTING_ENERGY;
   energyCount.textContent = String(energy);
+  currentToolDurability = STARTING_TOOL.durability;
+  renderTool();
   foundVases.length = 0;
   vaseInventory.replaceChildren();
   vaseDetails.hidden = true;
@@ -238,4 +252,5 @@ resetButton.addEventListener("click", () => {
 });
 
 renderVaseInventory();
+renderTool();
 updateActionAvailability();
