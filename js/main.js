@@ -80,7 +80,7 @@ function renderTool() {
 }
 
 function updateActionAvailability() {
-  const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST;
+  const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST || currentToolDurability <= 0;
   searchButton.disabled = searchUnavailable;
   searchButton.setAttribute("aria-disabled", String(searchUnavailable));
 
@@ -195,12 +195,14 @@ startButton.addEventListener("click", () => {
 });
 
 searchButton.addEventListener("click", () => {
-  if (activeActionTimer !== null || energy < SEARCH_ENERGY_COST) {
+  if (activeActionTimer !== null || energy < SEARCH_ENERGY_COST || currentToolDurability <= 0) {
     return;
   }
 
   energy -= SEARCH_ENERGY_COST;
   energyCount.textContent = String(energy);
+  currentToolDurability -= 1;
+  renderTool();
   searchProgress.textContent = "Идёт поиск…";
   searchProgress.hidden = false;
   activeActionTimer = setTimeout(() => {
