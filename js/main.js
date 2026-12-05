@@ -7,6 +7,7 @@ const startButton = document.getElementById("start-expedition");
 const searchButton = document.getElementById("search-vase");
 const resetButton = document.getElementById("reset-expedition");
 const restButton = document.getElementById("rest");
+const repairButton = document.getElementById("repair-tool");
 const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
@@ -32,6 +33,7 @@ const STARTING_ENERGY = 10;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
+const TOOL_REPAIR_COST = 3;
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -87,6 +89,12 @@ function updateActionAvailability() {
   const restUnavailable = activeActionTimer !== null || energy >= STARTING_ENERGY;
   restButton.disabled = restUnavailable;
   restButton.setAttribute("aria-disabled", String(restUnavailable));
+
+  const repairUnavailable = activeActionTimer !== null
+    || currentToolDurability >= STARTING_TOOL.durability
+    || foundShards < TOOL_REPAIR_COST;
+  repairButton.disabled = repairUnavailable;
+  repairButton.setAttribute("aria-disabled", String(repairUnavailable));
 }
 
 function rollVaseRarity(randomValue = Math.random()) {
@@ -167,6 +175,23 @@ sortInventoryButton.addEventListener("click", () => {
     ? "Вернуть порядок находок"
     : "Сортировать по редкости";
   renderVaseInventory();
+});
+
+repairButton.addEventListener("click", () => {
+  if (
+    activeActionTimer !== null
+    || currentToolDurability >= STARTING_TOOL.durability
+    || foundShards < TOOL_REPAIR_COST
+  ) {
+    return;
+  }
+
+  foundShards -= TOOL_REPAIR_COST;
+  shardCount.textContent = String(foundShards);
+  currentToolDurability = STARTING_TOOL.durability;
+  renderTool();
+  searchFeedback.textContent = "Инструмент отремонтирован.";
+  updateActionAvailability();
 });
 
 restButton.addEventListener("click", () => {
