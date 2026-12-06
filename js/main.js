@@ -20,6 +20,7 @@ const shardCount = document.getElementById("shard-count");
 const attemptCount = document.getElementById("attempt-count");
 const searchFeedback = document.getElementById("search-feedback");
 const searchProgress = document.getElementById("search-progress");
+const actionHint = document.getElementById("action-hint");
 const vaseDetails = document.getElementById("vase-details");
 const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
@@ -95,6 +96,25 @@ function updateActionAvailability() {
     || foundShards < TOOL_REPAIR_COST;
   repairButton.disabled = repairUnavailable;
   repairButton.setAttribute("aria-disabled", String(repairUnavailable));
+
+  if (activeActionTimer !== null) {
+    actionHint.textContent = "Сначала завершите текущее действие.";
+  } else {
+    const reasons = [];
+    if (energy < SEARCH_ENERGY_COST) {
+      reasons.push(`Для поиска нужно ${SEARCH_ENERGY_COST} энергии.`);
+    }
+    if (currentToolDurability <= 0) {
+      reasons.push("Кирка сломана: почините её перед поиском.");
+    }
+    if (
+      currentToolDurability < STARTING_TOOL.durability
+      && foundShards < TOOL_REPAIR_COST
+    ) {
+      reasons.push(`Для ремонта нужно ${TOOL_REPAIR_COST} осколка.`);
+    }
+    actionHint.textContent = reasons.join(" ");
+  }
 }
 
 function rollVaseRarity(randomValue = Math.random()) {
