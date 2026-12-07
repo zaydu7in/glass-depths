@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="intro">
-      <p class="intro__day">День 30 из 70</p>
+      <p class="intro__day">День 31 из 70</p>
       <div id="intro-screen">
         <img class="intro__vase" src="assets/images/vase.svg" alt="" width="104" height="144">
         <p class="intro__eyebrow">Маленькая история о хрупких находках</p>
@@ -31,6 +31,7 @@
         <p class="expedition__count">Энергия: <span id="energy-count">10</span> / 10</p>
         <p class="expedition__count">Найдено ваз: <span id="vase-count">0</span></p>
         <p class="expedition__count">Осколков стекла: <span id="shard-count">0</span></p>
+        <p class="expedition__count">Монеты: <span id="coin-count">0</span></p>
         <p class="expedition__count">Попыток поиска: <span id="attempt-count">0</span></p>
         <button class="action-button" id="search-vase" type="button">Искать вазу</button>
         <button class="action-button action-button--secondary" id="rest" type="button">Отдохнуть (+4 энергии)</button>
@@ -55,6 +56,7 @@
           <section class="vase-details" id="vase-details" aria-labelledby="vase-details-title" hidden>
             <h3 id="vase-details-title" tabindex="-1">Описание вазы</h3>
             <p id="vase-details-text"></p>
+            <button class="action-button" id="sell-vase" type="button">Продать одну вазу (1 монета)</button>
             <button class="action-button action-button--secondary" id="close-vase-details" type="button">Закрыть описание</button>
           </section>
         </section>

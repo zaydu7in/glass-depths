@@ -17,6 +17,7 @@ const toolDurability = document.getElementById("tool-durability");
 const vaseInventory = document.getElementById("vase-inventory");
 const inventoryEmptyState = document.getElementById("inventory-empty-state");
 const shardCount = document.getElementById("shard-count");
+const coinCount = document.getElementById("coin-count");
 const attemptCount = document.getElementById("attempt-count");
 const searchFeedback = document.getElementById("search-feedback");
 const searchProgress = document.getElementById("search-progress");
@@ -25,6 +26,7 @@ const vaseDetails = document.getElementById("vase-details");
 const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
 const closeVaseDetailsButton = document.getElementById("close-vase-details");
+const sellVaseButton = document.getElementById("sell-vase");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -35,6 +37,7 @@ const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
 const TOOL_REPAIR_COST = 3;
+const VASE_SALE_PRICE = 1;
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -71,10 +74,12 @@ const foundVases = [];
 let energy = STARTING_ENERGY;
 let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
+let coins = 0;
 let searchAttempts = 0;
 let activeActionTimer = null;
 let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
+let selectedVase = null;
 let selectedRarity = "all";
 
 function renderTool() {
@@ -131,6 +136,7 @@ function rollVaseRarity(randomValue = Math.random()) {
 
 function showVaseDetails(type, rarity, button) {
   lastSelectedVaseButton = button;
+  selectedVase = { type, rarity };
   vaseDetailsText.textContent = `${type} — ${VASE_RARITY_LABELS[rarity]}. ${VASE_TYPE_DESCRIPTIONS[type]}`;
   vaseDetails.hidden = false;
   vaseDetailsTitle.focus();
@@ -181,10 +187,34 @@ closeVaseDetailsButton.addEventListener("click", () => {
   lastSelectedVaseButton?.focus();
 });
 
+sellVaseButton.addEventListener("click", () => {
+  if (!selectedVase) {
+    return;
+  }
+
+  const vaseIndex = foundVases.findIndex(
+    ({ type, rarity }) => type === selectedVase.type && rarity === selectedVase.rarity,
+  );
+  if (vaseIndex === -1) {
+    return;
+  }
+
+  foundVases.splice(vaseIndex, 1);
+  coins += VASE_SALE_PRICE;
+  vaseCount.textContent = String(foundVases.length);
+  coinCount.textContent = String(coins);
+  vaseDetails.hidden = true;
+  lastSelectedVaseButton = null;
+  selectedVase = null;
+  renderVaseInventory();
+  searchFeedback.textContent = `Продана одна ваза (+${VASE_SALE_PRICE} монета).`;
+});
+
 rarityFilter.addEventListener("change", () => {
   selectedRarity = rarityFilter.value;
   vaseDetails.hidden = true;
   lastSelectedVaseButton = null;
+  selectedVase = null;
   renderVaseInventory();
 });
 
@@ -288,10 +318,13 @@ resetButton.addEventListener("click", () => {
   vaseInventory.replaceChildren();
   vaseDetails.hidden = true;
   lastSelectedVaseButton = null;
+  selectedVase = null;
   foundShards = 0;
+  coins = 0;
   searchAttempts = 0;
   vaseCount.textContent = "0";
   shardCount.textContent = "0";
+  coinCount.textContent = "0";
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
   renderVaseInventory();
