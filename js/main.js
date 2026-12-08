@@ -37,7 +37,16 @@ const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
 const TOOL_REPAIR_COST = 3;
-const VASE_SALE_PRICE = 1;
+const VASE_TYPE_SALE_PRICES = {
+  "Шарообразная стеклянная ваза": 1,
+  "Цилиндрическая стеклянная ваза": 2,
+  "Каплевидная стеклянная ваза": 3,
+};
+const VASE_RARITY_SALE_BONUSES = {
+  common: 0,
+  uncommon: 1,
+  rare: 3,
+};
 const VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -122,6 +131,10 @@ function updateActionAvailability() {
   }
 }
 
+function getVaseSalePrice(type, rarity) {
+  return VASE_TYPE_SALE_PRICES[type] + VASE_RARITY_SALE_BONUSES[rarity];
+}
+
 function rollVaseRarity(randomValue = Math.random()) {
   let upperBound = 0;
   for (const rarity of VASE_RARITIES) {
@@ -137,7 +150,9 @@ function rollVaseRarity(randomValue = Math.random()) {
 function showVaseDetails(type, rarity, button) {
   lastSelectedVaseButton = button;
   selectedVase = { type, rarity };
-  vaseDetailsText.textContent = `${type} — ${VASE_RARITY_LABELS[rarity]}. ${VASE_TYPE_DESCRIPTIONS[type]}`;
+  const salePrice = getVaseSalePrice(type, rarity);
+  vaseDetailsText.textContent = `${type} — ${VASE_RARITY_LABELS[rarity]}. ${VASE_TYPE_DESCRIPTIONS[type]} Цена продажи: ${salePrice} монет.`;
+  sellVaseButton.textContent = `Продать одну вазу (${salePrice} монет)`;
   vaseDetails.hidden = false;
   vaseDetailsTitle.focus();
 }
@@ -199,15 +214,16 @@ sellVaseButton.addEventListener("click", () => {
     return;
   }
 
+  const salePrice = getVaseSalePrice(selectedVase.type, selectedVase.rarity);
   foundVases.splice(vaseIndex, 1);
-  coins += VASE_SALE_PRICE;
+  coins += salePrice;
   vaseCount.textContent = String(foundVases.length);
   coinCount.textContent = String(coins);
   vaseDetails.hidden = true;
   lastSelectedVaseButton = null;
   selectedVase = null;
   renderVaseInventory();
-  searchFeedback.textContent = `Продана одна ваза (+${VASE_SALE_PRICE} монета).`;
+  searchFeedback.textContent = `Продана одна ваза (+${salePrice} монет).`;
 });
 
 rarityFilter.addEventListener("change", () => {
