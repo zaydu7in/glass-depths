@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="intro">
-      <p class="intro__day">День 32 из 70</p>
+      <p class="intro__day">День 33 из 70</p>
       <div id="intro-screen">
         <img class="intro__vase" src="assets/images/vase.svg" alt="" width="104" height="144">
         <p class="intro__eyebrow">Маленькая история о хрупких находках</p>
@@ -57,6 +57,11 @@
             <h3 id="vase-details-title" tabindex="-1">Описание вазы</h3>
             <p id="vase-details-text"></p>
             <button class="action-button" id="sell-vase" type="button">Продать одну вазу</button>
+            <section id="rare-sale-confirmation" hidden aria-labelledby="rare-sale-title">
+              <p id="rare-sale-title">Подтвердите продажу редкой вазы.</p>
+              <button class="action-button" id="confirm-rare-sale" type="button">Подтвердить продажу</button>
+              <button class="action-button action-button--secondary" id="cancel-rare-sale" type="button">Отменить</button>
+            </section>
             <button class="action-button action-button--secondary" id="close-vase-details" type="button">Закрыть описание</button>
           </section>
         </section>

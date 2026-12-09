@@ -27,6 +27,9 @@ const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
 const closeVaseDetailsButton = document.getElementById("close-vase-details");
 const sellVaseButton = document.getElementById("sell-vase");
+const rareSaleConfirmation = document.getElementById("rare-sale-confirmation");
+const confirmRareSaleButton = document.getElementById("confirm-rare-sale");
+const cancelRareSaleButton = document.getElementById("cancel-rare-sale");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -153,6 +156,8 @@ function showVaseDetails(type, rarity, button) {
   const salePrice = getVaseSalePrice(type, rarity);
   vaseDetailsText.textContent = `${type} — ${VASE_RARITY_LABELS[rarity]}. ${VASE_TYPE_DESCRIPTIONS[type]} Цена продажи: ${salePrice} монет.`;
   sellVaseButton.textContent = `Продать одну вазу (${salePrice} монет)`;
+  sellVaseButton.hidden = false;
+  rareSaleConfirmation.hidden = true;
   vaseDetails.hidden = false;
   vaseDetailsTitle.focus();
 }
@@ -197,12 +202,12 @@ function renderVaseInventory() {
   }
 }
 
-closeVaseDetailsButton.addEventListener("click", () => {
-  vaseDetails.hidden = true;
-  lastSelectedVaseButton?.focus();
-});
+function closeRareSaleConfirmation() {
+  rareSaleConfirmation.hidden = true;
+  sellVaseButton.hidden = false;
+}
 
-sellVaseButton.addEventListener("click", () => {
+function sellSelectedVase() {
   if (!selectedVase) {
     return;
   }
@@ -220,15 +225,45 @@ sellVaseButton.addEventListener("click", () => {
   vaseCount.textContent = String(foundVases.length);
   coinCount.textContent = String(coins);
   vaseDetails.hidden = true;
+  closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
   selectedVase = null;
   renderVaseInventory();
   searchFeedback.textContent = `Продана одна ваза (+${salePrice} монет).`;
+}
+
+closeVaseDetailsButton.addEventListener("click", () => {
+  vaseDetails.hidden = true;
+  closeRareSaleConfirmation();
+  lastSelectedVaseButton?.focus();
+});
+
+sellVaseButton.addEventListener("click", () => {
+  if (!selectedVase) {
+    return;
+  }
+
+  if (selectedVase.rarity === "rare") {
+    sellVaseButton.hidden = true;
+    rareSaleConfirmation.hidden = false;
+    confirmRareSaleButton.focus();
+    return;
+  }
+
+  sellSelectedVase();
+});
+
+confirmRareSaleButton.addEventListener("click", sellSelectedVase);
+
+cancelRareSaleButton.addEventListener("click", () => {
+  closeRareSaleConfirmation();
+  sellVaseButton.focus();
 });
 
 rarityFilter.addEventListener("change", () => {
   selectedRarity = rarityFilter.value;
   vaseDetails.hidden = true;
+  closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
   selectedVase = null;
   renderVaseInventory();
@@ -333,6 +368,7 @@ resetButton.addEventListener("click", () => {
   foundVases.length = 0;
   vaseInventory.replaceChildren();
   vaseDetails.hidden = true;
+  closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
   selectedVase = null;
   foundShards = 0;
