@@ -30,6 +30,11 @@ const sellVaseButton = document.getElementById("sell-vase");
 const rareSaleConfirmation = document.getElementById("rare-sale-confirmation");
 const confirmRareSaleButton = document.getElementById("confirm-rare-sale");
 const cancelRareSaleButton = document.getElementById("cancel-rare-sale");
+const openShopButton = document.getElementById("open-shop");
+const shopView = document.getElementById("shop-view");
+const shopTitle = document.getElementById("shop-title");
+const shopCoinCount = document.getElementById("shop-coin-count");
+const closeShopButton = document.getElementById("close-shop");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -97,6 +102,11 @@ let selectedRarity = "all";
 function renderTool() {
   toolName.textContent = STARTING_TOOL.name;
   toolDurability.textContent = String(currentToolDurability);
+}
+
+function renderCoins() {
+  coinCount.textContent = String(coins);
+  shopCoinCount.textContent = String(coins);
 }
 
 function updateActionAvailability() {
@@ -223,7 +233,7 @@ function sellSelectedVase() {
   foundVases.splice(vaseIndex, 1);
   coins += salePrice;
   vaseCount.textContent = String(foundVases.length);
-  coinCount.textContent = String(coins);
+  renderCoins();
   vaseDetails.hidden = true;
   closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
@@ -258,6 +268,17 @@ confirmRareSaleButton.addEventListener("click", sellSelectedVase);
 cancelRareSaleButton.addEventListener("click", () => {
   closeRareSaleConfirmation();
   sellVaseButton.focus();
+});
+
+openShopButton.addEventListener("click", () => {
+  renderCoins();
+  shopView.hidden = false;
+  shopTitle.focus();
+});
+
+closeShopButton.addEventListener("click", () => {
+  shopView.hidden = true;
+  openShopButton.focus();
 });
 
 rarityFilter.addEventListener("change", () => {
@@ -376,7 +397,7 @@ resetButton.addEventListener("click", () => {
   searchAttempts = 0;
   vaseCount.textContent = "0";
   shardCount.textContent = "0";
-  coinCount.textContent = "0";
+  renderCoins();
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
   renderVaseInventory();
@@ -385,4 +406,5 @@ resetButton.addEventListener("click", () => {
 
 renderVaseInventory();
 renderTool();
+renderCoins();
 updateActionAvailability();

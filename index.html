@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="intro">
-      <p class="intro__day">День 33 из 70</p>
+      <p class="intro__day">День 34 из 70</p>
       <div id="intro-screen">
         <img class="intro__vase" src="assets/images/vase.svg" alt="" width="104" height="144">
         <p class="intro__eyebrow">Маленькая история о хрупких находках</p>
@@ -37,6 +37,7 @@
         <button class="action-button action-button--secondary" id="rest" type="button">Отдохнуть (+4 энергии)</button>
         <button class="action-button action-button--secondary" id="repair-tool" type="button">Починить кирку (3 осколка)</button>
         <button class="action-button action-button--secondary" id="reset-expedition" type="button">Сбросить экспедицию</button>
+        <button class="action-button action-button--secondary" id="open-shop" type="button">Открыть магазин</button>
         <p class="expedition__hint" id="action-hint" role="status" aria-live="polite"></p>
         <p class="expedition__progress" id="search-progress" hidden>Идёт поиск…</p>
         <p class="expedition__feedback" id="search-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -64,6 +65,12 @@
             </section>
             <button class="action-button action-button--secondary" id="close-vase-details" type="button">Закрыть описание</button>
           </section>
+        </section>
+        <section class="intro__goal" id="shop-view" aria-labelledby="shop-title" hidden>
+          <h2 id="shop-title" tabindex="-1">Магазин улучшений</h2>
+          <p>Баланс: <span id="shop-coin-count">0</span> монет.</p>
+          <p>Первое улучшение появится здесь в следующем этапе.</p>
+          <button class="action-button action-button--secondary" id="close-shop" type="button">Закрыть магазин</button>
         </section>
       </section>
     </main>
