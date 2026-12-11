@@ -12,6 +12,7 @@ const sortInventoryButton = document.getElementById("sort-inventory");
 const rarityFilter = document.getElementById("rarity-filter");
 const vaseCount = document.getElementById("vase-count");
 const energyCount = document.getElementById("energy-count");
+const maxEnergyCount = document.getElementById("max-energy-count");
 const toolName = document.getElementById("tool-name");
 const toolDurability = document.getElementById("tool-durability");
 const vaseInventory = document.getElementById("vase-inventory");
@@ -35,12 +36,15 @@ const shopView = document.getElementById("shop-view");
 const shopTitle = document.getElementById("shop-title");
 const shopCoinCount = document.getElementById("shop-coin-count");
 const closeShopButton = document.getElementById("close-shop");
+const upgradeEnergyButton = document.getElementById("upgrade-energy");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
   durability: 6,
 };
 const STARTING_ENERGY = 10;
+const ENERGY_CAPACITY_UPGRADE_COST = 8;
+const ENERGY_CAPACITY_INCREASE = 4;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
@@ -89,6 +93,8 @@ const VASE_TYPES = [
 
 const foundVases = [];
 let energy = STARTING_ENERGY;
+let maxEnergy = STARTING_ENERGY;
+let energyCapacityUpgraded = false;
 let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
 let coins = 0;
@@ -109,12 +115,17 @@ function renderCoins() {
   shopCoinCount.textContent = String(coins);
 }
 
+function renderEnergy() {
+  energyCount.textContent = String(energy);
+  maxEnergyCount.textContent = String(maxEnergy);
+}
+
 function updateActionAvailability() {
   const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST || currentToolDurability <= 0;
   searchButton.disabled = searchUnavailable;
   searchButton.setAttribute("aria-disabled", String(searchUnavailable));
 
-  const restUnavailable = activeActionTimer !== null || energy >= STARTING_ENERGY;
+  const restUnavailable = activeActionTimer !== null || energy >= maxEnergy;
   restButton.disabled = restUnavailable;
   restButton.setAttribute("aria-disabled", String(restUnavailable));
 
@@ -276,6 +287,21 @@ openShopButton.addEventListener("click", () => {
   shopTitle.focus();
 });
 
+upgradeEnergyButton.addEventListener("click", () => {
+  if (energyCapacityUpgraded || coins < ENERGY_CAPACITY_UPGRADE_COST) {
+    return;
+  }
+
+  coins -= ENERGY_CAPACITY_UPGRADE_COST;
+  maxEnergy += ENERGY_CAPACITY_INCREASE;
+  energyCapacityUpgraded = true;
+  upgradeEnergyButton.disabled = true;
+  renderCoins();
+  renderEnergy();
+  updateActionAvailability();
+  searchFeedback.textContent = "Максимальный запас энергии увеличен.";
+});
+
 closeShopButton.addEventListener("click", () => {
   shopView.hidden = true;
   openShopButton.focus();
@@ -324,8 +350,8 @@ restButton.addEventListener("click", () => {
   searchProgress.textContent = "Идёт отдых…";
   searchProgress.hidden = false;
   activeActionTimer = setTimeout(() => {
-    energy = Math.min(STARTING_ENERGY, energy + REST_ENERGY_RECOVERY);
-    energyCount.textContent = String(energy);
+    energy = Math.min(maxEnergy, energy + REST_ENERGY_RECOVERY);
+    renderEnergy();
     searchFeedback.textContent = "Отдых восстановил энергию.";
     activeActionTimer = null;
     searchProgress.hidden = true;
@@ -347,7 +373,7 @@ searchButton.addEventListener("click", () => {
   }
 
   energy -= SEARCH_ENERGY_COST;
-  energyCount.textContent = String(energy);
+  renderEnergy();
   currentToolDurability -= 1;
   renderTool();
   searchProgress.textContent = "Идёт поиск…";
@@ -383,7 +409,10 @@ resetButton.addEventListener("click", () => {
   searchProgress.hidden = true;
   searchProgress.textContent = "Идёт поиск…";
   energy = STARTING_ENERGY;
-  energyCount.textContent = String(energy);
+  maxEnergy = STARTING_ENERGY;
+  energyCapacityUpgraded = false;
+  upgradeEnergyButton.disabled = false;
+  renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
   renderTool();
   foundVases.length = 0;
@@ -406,5 +435,6 @@ resetButton.addEventListener("click", () => {
 
 renderVaseInventory();
 renderTool();
+renderEnergy();
 renderCoins();
 updateActionAvailability();
