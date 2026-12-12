@@ -37,6 +37,7 @@ const shopTitle = document.getElementById("shop-title");
 const shopCoinCount = document.getElementById("shop-coin-count");
 const closeShopButton = document.getElementById("close-shop");
 const upgradeEnergyButton = document.getElementById("upgrade-energy");
+const upgradeVaseChanceButton = document.getElementById("upgrade-vase-chance");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -45,6 +46,9 @@ const STARTING_TOOL = {
 const STARTING_ENERGY = 10;
 const ENERGY_CAPACITY_UPGRADE_COST = 8;
 const ENERGY_CAPACITY_INCREASE = 4;
+const VASE_CHANCE_UPGRADE_COST = 10;
+const VASE_CHANCE_INCREASE = 0.1;
+const MAX_VASE_FIND_CHANCE = 0.9;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
@@ -59,7 +63,7 @@ const VASE_RARITY_SALE_BONUSES = {
   uncommon: 1,
   rare: 3,
 };
-const VASE_FIND_CHANCE = 0.7;
+const STARTING_VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
   { id: "common", weight: 0.7 },
@@ -95,6 +99,8 @@ const foundVases = [];
 let energy = STARTING_ENERGY;
 let maxEnergy = STARTING_ENERGY;
 let energyCapacityUpgraded = false;
+let vaseChanceUpgraded = false;
+let vaseFindChance = STARTING_VASE_FIND_CHANCE;
 let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
 let coins = 0;
@@ -302,6 +308,19 @@ upgradeEnergyButton.addEventListener("click", () => {
   searchFeedback.textContent = "Максимальный запас энергии увеличен.";
 });
 
+upgradeVaseChanceButton.addEventListener("click", () => {
+  if (vaseChanceUpgraded || coins < VASE_CHANCE_UPGRADE_COST) {
+    return;
+  }
+
+  coins -= VASE_CHANCE_UPGRADE_COST;
+  vaseFindChance = Math.min(MAX_VASE_FIND_CHANCE, vaseFindChance + VASE_CHANCE_INCREASE);
+  vaseChanceUpgraded = true;
+  upgradeVaseChanceButton.disabled = true;
+  renderCoins();
+  searchFeedback.textContent = "Шанс найти вазу увеличен.";
+});
+
 closeShopButton.addEventListener("click", () => {
   shopView.hidden = true;
   openShopButton.focus();
@@ -382,13 +401,13 @@ searchButton.addEventListener("click", () => {
     searchAttempts += 1;
     attemptCount.textContent = String(searchAttempts);
     const searchRoll = Math.random();
-    if (searchRoll < VASE_FIND_CHANCE) {
+    if (searchRoll < vaseFindChance) {
       const vaseType = VASE_TYPES[Math.floor(Math.random() * VASE_TYPES.length)];
       foundVases.push({ type: vaseType, rarity: rollVaseRarity() });
       vaseCount.textContent = String(foundVases.length);
       renderVaseInventory();
       searchFeedback.textContent = `Последняя находка — ${vaseType} № ${foundVases.length}.`;
-    } else if (searchRoll < VASE_FIND_CHANCE + SHARD_FIND_CHANCE) {
+    } else if (searchRoll < vaseFindChance + SHARD_FIND_CHANCE) {
       const shards = 1 + Math.floor(Math.random() * 3);
       foundShards += shards;
       shardCount.textContent = String(foundShards);
@@ -411,7 +430,10 @@ resetButton.addEventListener("click", () => {
   energy = STARTING_ENERGY;
   maxEnergy = STARTING_ENERGY;
   energyCapacityUpgraded = false;
+  vaseChanceUpgraded = false;
+  vaseFindChance = STARTING_VASE_FIND_CHANCE;
   upgradeEnergyButton.disabled = false;
+  upgradeVaseChanceButton.disabled = false;
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
   renderTool();
