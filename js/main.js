@@ -38,6 +38,7 @@ const shopCoinCount = document.getElementById("shop-coin-count");
 const closeShopButton = document.getElementById("close-shop");
 const upgradeEnergyButton = document.getElementById("upgrade-energy");
 const upgradeVaseChanceButton = document.getElementById("upgrade-vase-chance");
+const upgradeSearchSpeedButton = document.getElementById("upgrade-search-speed");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -49,6 +50,10 @@ const ENERGY_CAPACITY_INCREASE = 4;
 const VASE_CHANCE_UPGRADE_COST = 10;
 const VASE_CHANCE_INCREASE = 0.1;
 const MAX_VASE_FIND_CHANCE = 0.9;
+const SEARCH_SPEED_UPGRADE_COST = 12;
+const SEARCH_DURATION_REDUCTION = 100;
+const MIN_SEARCH_DURATION = 150;
+const SEARCH_DURATION = 300;
 const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
@@ -101,6 +106,8 @@ let maxEnergy = STARTING_ENERGY;
 let energyCapacityUpgraded = false;
 let vaseChanceUpgraded = false;
 let vaseFindChance = STARTING_VASE_FIND_CHANCE;
+let searchSpeedUpgraded = false;
+let searchDuration = SEARCH_DURATION;
 let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
 let coins = 0;
@@ -321,6 +328,19 @@ upgradeVaseChanceButton.addEventListener("click", () => {
   searchFeedback.textContent = "Шанс найти вазу увеличен.";
 });
 
+upgradeSearchSpeedButton.addEventListener("click", () => {
+  if (searchSpeedUpgraded || coins < SEARCH_SPEED_UPGRADE_COST) {
+    return;
+  }
+
+  coins -= SEARCH_SPEED_UPGRADE_COST;
+  searchDuration = Math.max(MIN_SEARCH_DURATION, searchDuration - SEARCH_DURATION_REDUCTION);
+  searchSpeedUpgraded = true;
+  upgradeSearchSpeedButton.disabled = true;
+  renderCoins();
+  searchFeedback.textContent = "Следующий поиск будет быстрее.";
+});
+
 closeShopButton.addEventListener("click", () => {
   shopView.hidden = true;
   openShopButton.focus();
@@ -418,7 +438,7 @@ searchButton.addEventListener("click", () => {
     activeActionTimer = null;
     updateActionAvailability();
     searchProgress.hidden = true;
-  }, 300);
+  }, searchDuration);
   updateActionAvailability();
 });
 
@@ -432,8 +452,11 @@ resetButton.addEventListener("click", () => {
   energyCapacityUpgraded = false;
   vaseChanceUpgraded = false;
   vaseFindChance = STARTING_VASE_FIND_CHANCE;
+  searchSpeedUpgraded = false;
+  searchDuration = SEARCH_DURATION;
   upgradeEnergyButton.disabled = false;
   upgradeVaseChanceButton.disabled = false;
+  upgradeSearchSpeedButton.disabled = false;
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
   renderTool();
