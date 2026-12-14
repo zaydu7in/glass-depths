@@ -46,11 +46,15 @@ const STARTING_TOOL = {
 };
 const STARTING_ENERGY = 10;
 const ENERGY_CAPACITY_UPGRADE_COST = 8;
+const ENERGY_CAPACITY_COST_INCREASE = 4;
 const ENERGY_CAPACITY_INCREASE = 4;
 const VASE_CHANCE_UPGRADE_COST = 10;
+const VASE_CHANCE_COST_INCREASE = 5;
 const VASE_CHANCE_INCREASE = 0.1;
 const MAX_VASE_FIND_CHANCE = 0.9;
 const SEARCH_SPEED_UPGRADE_COST = 12;
+const SEARCH_SPEED_COST_INCREASE = 6;
+const UPGRADE_MAX_LEVEL = 2;
 const SEARCH_DURATION_REDUCTION = 100;
 const MIN_SEARCH_DURATION = 150;
 const SEARCH_DURATION = 300;
@@ -103,10 +107,10 @@ const VASE_TYPES = [
 const foundVases = [];
 let energy = STARTING_ENERGY;
 let maxEnergy = STARTING_ENERGY;
-let energyCapacityUpgraded = false;
-let vaseChanceUpgraded = false;
+let energyCapacityLevel = 0;
+let vaseChanceLevel = 0;
 let vaseFindChance = STARTING_VASE_FIND_CHANCE;
-let searchSpeedUpgraded = false;
+let searchSpeedLevel = 0;
 let searchDuration = SEARCH_DURATION;
 let currentToolDurability = STARTING_TOOL.durability;
 let foundShards = 0;
@@ -131,6 +135,22 @@ function renderCoins() {
 function renderEnergy() {
   energyCount.textContent = String(energy);
   maxEnergyCount.textContent = String(maxEnergy);
+}
+
+function getUpgradeCost(baseCost, costIncrease, level) {
+  return baseCost + costIncrease * level;
+}
+
+function updateUpgradeButtons() {
+  const energyCost = getUpgradeCost(ENERGY_CAPACITY_UPGRADE_COST, ENERGY_CAPACITY_COST_INCREASE, energyCapacityLevel);
+  const vaseCost = getUpgradeCost(VASE_CHANCE_UPGRADE_COST, VASE_CHANCE_COST_INCREASE, vaseChanceLevel);
+  const speedCost = getUpgradeCost(SEARCH_SPEED_UPGRADE_COST, SEARCH_SPEED_COST_INCREASE, searchSpeedLevel);
+  upgradeEnergyButton.disabled = energyCapacityLevel >= UPGRADE_MAX_LEVEL || coins < energyCost;
+  upgradeVaseChanceButton.disabled = vaseChanceLevel >= UPGRADE_MAX_LEVEL || coins < vaseCost;
+  upgradeSearchSpeedButton.disabled = searchSpeedLevel >= UPGRADE_MAX_LEVEL || coins < speedCost;
+  upgradeEnergyButton.textContent = energyCapacityLevel >= UPGRADE_MAX_LEVEL ? "Запас энергии: максимум" : `Увеличить запас энергии (${energyCost} монет)`;
+  upgradeVaseChanceButton.textContent = vaseChanceLevel >= UPGRADE_MAX_LEVEL ? "Шанс находки: максимум" : `Улучшить шанс находки (${vaseCost} монет)`;
+  upgradeSearchSpeedButton.textContent = searchSpeedLevel >= UPGRADE_MAX_LEVEL ? "Скорость поиска: максимум" : `Ускорить поиск (${speedCost} монет)`;
 }
 
 function updateActionAvailability() {
@@ -297,47 +317,51 @@ cancelRareSaleButton.addEventListener("click", () => {
 openShopButton.addEventListener("click", () => {
   renderCoins();
   shopView.hidden = false;
+  updateUpgradeButtons();
   shopTitle.focus();
 });
 
 upgradeEnergyButton.addEventListener("click", () => {
-  if (energyCapacityUpgraded || coins < ENERGY_CAPACITY_UPGRADE_COST) {
+  const cost = getUpgradeCost(ENERGY_CAPACITY_UPGRADE_COST, ENERGY_CAPACITY_COST_INCREASE, energyCapacityLevel);
+  if (energyCapacityLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
 
-  coins -= ENERGY_CAPACITY_UPGRADE_COST;
+  coins -= cost;
   maxEnergy += ENERGY_CAPACITY_INCREASE;
-  energyCapacityUpgraded = true;
-  upgradeEnergyButton.disabled = true;
+  energyCapacityLevel += 1;
   renderCoins();
   renderEnergy();
+  updateUpgradeButtons();
   updateActionAvailability();
   searchFeedback.textContent = "Максимальный запас энергии увеличен.";
 });
 
 upgradeVaseChanceButton.addEventListener("click", () => {
-  if (vaseChanceUpgraded || coins < VASE_CHANCE_UPGRADE_COST) {
+  const cost = getUpgradeCost(VASE_CHANCE_UPGRADE_COST, VASE_CHANCE_COST_INCREASE, vaseChanceLevel);
+  if (vaseChanceLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
 
-  coins -= VASE_CHANCE_UPGRADE_COST;
+  coins -= cost;
   vaseFindChance = Math.min(MAX_VASE_FIND_CHANCE, vaseFindChance + VASE_CHANCE_INCREASE);
-  vaseChanceUpgraded = true;
-  upgradeVaseChanceButton.disabled = true;
+  vaseChanceLevel += 1;
   renderCoins();
+  updateUpgradeButtons();
   searchFeedback.textContent = "Шанс найти вазу увеличен.";
 });
 
 upgradeSearchSpeedButton.addEventListener("click", () => {
-  if (searchSpeedUpgraded || coins < SEARCH_SPEED_UPGRADE_COST) {
+  const cost = getUpgradeCost(SEARCH_SPEED_UPGRADE_COST, SEARCH_SPEED_COST_INCREASE, searchSpeedLevel);
+  if (searchSpeedLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
 
-  coins -= SEARCH_SPEED_UPGRADE_COST;
+  coins -= cost;
   searchDuration = Math.max(MIN_SEARCH_DURATION, searchDuration - SEARCH_DURATION_REDUCTION);
-  searchSpeedUpgraded = true;
-  upgradeSearchSpeedButton.disabled = true;
+  searchSpeedLevel += 1;
   renderCoins();
+  updateUpgradeButtons();
   searchFeedback.textContent = "Следующий поиск будет быстрее.";
 });
 
@@ -449,14 +473,12 @@ resetButton.addEventListener("click", () => {
   searchProgress.textContent = "Идёт поиск…";
   energy = STARTING_ENERGY;
   maxEnergy = STARTING_ENERGY;
-  energyCapacityUpgraded = false;
-  vaseChanceUpgraded = false;
+  energyCapacityLevel = 0;
+  vaseChanceLevel = 0;
   vaseFindChance = STARTING_VASE_FIND_CHANCE;
-  searchSpeedUpgraded = false;
+  searchSpeedLevel = 0;
   searchDuration = SEARCH_DURATION;
-  upgradeEnergyButton.disabled = false;
-  upgradeVaseChanceButton.disabled = false;
-  upgradeSearchSpeedButton.disabled = false;
+  updateUpgradeButtons();
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
   renderTool();
@@ -482,4 +504,5 @@ renderVaseInventory();
 renderTool();
 renderEnergy();
 renderCoins();
+updateUpgradeButtons();
 updateActionAvailability();
