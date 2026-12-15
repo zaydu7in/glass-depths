@@ -39,6 +39,9 @@ const closeShopButton = document.getElementById("close-shop");
 const upgradeEnergyButton = document.getElementById("upgrade-energy");
 const upgradeVaseChanceButton = document.getElementById("upgrade-vase-chance");
 const upgradeSearchSpeedButton = document.getElementById("upgrade-search-speed");
+const energyUpgradeSummary = document.getElementById("energy-upgrade-summary");
+const vaseChanceUpgradeSummary = document.getElementById("vase-chance-upgrade-summary");
+const searchSpeedUpgradeSummary = document.getElementById("search-speed-upgrade-summary");
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -137,6 +140,12 @@ function renderEnergy() {
   maxEnergyCount.textContent = String(maxEnergy);
 }
 
+function renderUpgradeSummary() {
+  energyUpgradeSummary.textContent = `Запас энергии: уровень ${energyCapacityLevel}, максимум ${maxEnergy}.`;
+  vaseChanceUpgradeSummary.textContent = `Шанс находки: уровень ${vaseChanceLevel}, ${Math.round(vaseFindChance * 100)}%.`;
+  searchSpeedUpgradeSummary.textContent = `Скорость поиска: уровень ${searchSpeedLevel}, ${searchDuration} мс.`;
+}
+
 function getUpgradeCost(baseCost, costIncrease, level) {
   return baseCost + costIncrease * level;
 }
@@ -151,6 +160,7 @@ function updateUpgradeButtons() {
   upgradeEnergyButton.textContent = energyCapacityLevel >= UPGRADE_MAX_LEVEL ? "Запас энергии: максимум" : `Увеличить запас энергии (${energyCost} монет)`;
   upgradeVaseChanceButton.textContent = vaseChanceLevel >= UPGRADE_MAX_LEVEL ? "Шанс находки: максимум" : `Улучшить шанс находки (${vaseCost} монет)`;
   upgradeSearchSpeedButton.textContent = searchSpeedLevel >= UPGRADE_MAX_LEVEL ? "Скорость поиска: максимум" : `Ускорить поиск (${speedCost} монет)`;
+  renderUpgradeSummary();
 }
 
 function updateActionAvailability() {
