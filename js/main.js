@@ -48,15 +48,22 @@ const STARTING_TOOL = {
   durability: 6,
 };
 const STARTING_ENERGY = 10;
-const ENERGY_CAPACITY_UPGRADE_COST = 8;
-const ENERGY_CAPACITY_COST_INCREASE = 4;
 const ENERGY_CAPACITY_INCREASE = 4;
-const VASE_CHANCE_UPGRADE_COST = 10;
-const VASE_CHANCE_COST_INCREASE = 5;
 const VASE_CHANCE_INCREASE = 0.1;
 const MAX_VASE_FIND_CHANCE = 0.9;
-const SEARCH_SPEED_UPGRADE_COST = 12;
-const SEARCH_SPEED_COST_INCREASE = 6;
+const ECONOMY = {
+  vaseTypeSalePrices: {
+    "Шарообразная стеклянная ваза": 1,
+    "Цилиндрическая стеклянная ваза": 2,
+    "Каплевидная стеклянная ваза": 3,
+  },
+  raritySaleBonuses: { common: 0, uncommon: 1, rare: 3 },
+  upgrades: {
+    energy: { baseCost: 3, costIncrease: 2 },
+    vaseChance: { baseCost: 4, costIncrease: 2 },
+    searchSpeed: { baseCost: 5, costIncrease: 3 },
+  },
+};
 const UPGRADE_MAX_LEVEL = 2;
 const SEARCH_DURATION_REDUCTION = 100;
 const MIN_SEARCH_DURATION = 150;
@@ -65,16 +72,6 @@ const SEARCH_ENERGY_COST = 2;
 const REST_ENERGY_RECOVERY = 4;
 const REST_DURATION = 300;
 const TOOL_REPAIR_COST = 3;
-const VASE_TYPE_SALE_PRICES = {
-  "Шарообразная стеклянная ваза": 1,
-  "Цилиндрическая стеклянная ваза": 2,
-  "Каплевидная стеклянная ваза": 3,
-};
-const VASE_RARITY_SALE_BONUSES = {
-  common: 0,
-  uncommon: 1,
-  rare: 3,
-};
 const STARTING_VASE_FIND_CHANCE = 0.7;
 const SHARD_FIND_CHANCE = 0.15;
 const VASE_RARITIES = [
@@ -151,9 +148,9 @@ function getUpgradeCost(baseCost, costIncrease, level) {
 }
 
 function updateUpgradeButtons() {
-  const energyCost = getUpgradeCost(ENERGY_CAPACITY_UPGRADE_COST, ENERGY_CAPACITY_COST_INCREASE, energyCapacityLevel);
-  const vaseCost = getUpgradeCost(VASE_CHANCE_UPGRADE_COST, VASE_CHANCE_COST_INCREASE, vaseChanceLevel);
-  const speedCost = getUpgradeCost(SEARCH_SPEED_UPGRADE_COST, SEARCH_SPEED_COST_INCREASE, searchSpeedLevel);
+  const energyCost = getUpgradeCost(ECONOMY.upgrades.energy.baseCost, ECONOMY.upgrades.energy.costIncrease, energyCapacityLevel);
+  const vaseCost = getUpgradeCost(ECONOMY.upgrades.vaseChance.baseCost, ECONOMY.upgrades.vaseChance.costIncrease, vaseChanceLevel);
+  const speedCost = getUpgradeCost(ECONOMY.upgrades.searchSpeed.baseCost, ECONOMY.upgrades.searchSpeed.costIncrease, searchSpeedLevel);
   upgradeEnergyButton.disabled = energyCapacityLevel >= UPGRADE_MAX_LEVEL || coins < energyCost;
   upgradeVaseChanceButton.disabled = vaseChanceLevel >= UPGRADE_MAX_LEVEL || coins < vaseCost;
   upgradeSearchSpeedButton.disabled = searchSpeedLevel >= UPGRADE_MAX_LEVEL || coins < speedCost;
@@ -199,7 +196,7 @@ function updateActionAvailability() {
 }
 
 function getVaseSalePrice(type, rarity) {
-  return VASE_TYPE_SALE_PRICES[type] + VASE_RARITY_SALE_BONUSES[rarity];
+  return ECONOMY.vaseTypeSalePrices[type] + ECONOMY.raritySaleBonuses[rarity];
 }
 
 function rollVaseRarity(randomValue = Math.random()) {
@@ -332,7 +329,7 @@ openShopButton.addEventListener("click", () => {
 });
 
 upgradeEnergyButton.addEventListener("click", () => {
-  const cost = getUpgradeCost(ENERGY_CAPACITY_UPGRADE_COST, ENERGY_CAPACITY_COST_INCREASE, energyCapacityLevel);
+  const cost = getUpgradeCost(ECONOMY.upgrades.energy.baseCost, ECONOMY.upgrades.energy.costIncrease, energyCapacityLevel);
   if (energyCapacityLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
@@ -348,7 +345,7 @@ upgradeEnergyButton.addEventListener("click", () => {
 });
 
 upgradeVaseChanceButton.addEventListener("click", () => {
-  const cost = getUpgradeCost(VASE_CHANCE_UPGRADE_COST, VASE_CHANCE_COST_INCREASE, vaseChanceLevel);
+  const cost = getUpgradeCost(ECONOMY.upgrades.vaseChance.baseCost, ECONOMY.upgrades.vaseChance.costIncrease, vaseChanceLevel);
   if (vaseChanceLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
@@ -362,7 +359,7 @@ upgradeVaseChanceButton.addEventListener("click", () => {
 });
 
 upgradeSearchSpeedButton.addEventListener("click", () => {
-  const cost = getUpgradeCost(SEARCH_SPEED_UPGRADE_COST, SEARCH_SPEED_COST_INCREASE, searchSpeedLevel);
+  const cost = getUpgradeCost(ECONOMY.upgrades.searchSpeed.baseCost, ECONOMY.upgrades.searchSpeed.costIncrease, searchSpeedLevel);
   if (searchSpeedLevel >= UPGRADE_MAX_LEVEL || coins < cost) {
     return;
   }
