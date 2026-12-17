@@ -43,6 +43,8 @@ const energyUpgradeSummary = document.getElementById("energy-upgrade-summary");
 const vaseChanceUpgradeSummary = document.getElementById("vase-chance-upgrade-summary");
 const searchSpeedUpgradeSummary = document.getElementById("search-speed-upgrade-summary");
 
+const SAVE_KEY = "glass-depths-save";
+
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
   durability: 6,
@@ -121,6 +123,23 @@ let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedVase = null;
 let selectedRarity = "all";
+
+function saveGame() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    foundVases,
+    energy,
+    maxEnergy,
+    currentToolDurability,
+    foundShards,
+    coins,
+    searchAttempts,
+    energyCapacityLevel,
+    vaseChanceLevel,
+    searchSpeedLevel,
+    vaseFindChance,
+    searchDuration,
+  }));
+}
 
 function renderTool() {
   toolName.textContent = STARTING_TOOL.name;
@@ -291,6 +310,7 @@ function sellSelectedVase() {
   selectedVase = null;
   renderVaseInventory();
   searchFeedback.textContent = `Продана одна ваза (+${salePrice} монет).`;
+  saveGame();
 }
 
 closeVaseDetailsButton.addEventListener("click", () => {
@@ -342,6 +362,7 @@ upgradeEnergyButton.addEventListener("click", () => {
   updateUpgradeButtons();
   updateActionAvailability();
   searchFeedback.textContent = "Максимальный запас энергии увеличен.";
+  saveGame();
 });
 
 upgradeVaseChanceButton.addEventListener("click", () => {
@@ -356,6 +377,7 @@ upgradeVaseChanceButton.addEventListener("click", () => {
   renderCoins();
   updateUpgradeButtons();
   searchFeedback.textContent = "Шанс найти вазу увеличен.";
+  saveGame();
 });
 
 upgradeSearchSpeedButton.addEventListener("click", () => {
@@ -370,6 +392,7 @@ upgradeSearchSpeedButton.addEventListener("click", () => {
   renderCoins();
   updateUpgradeButtons();
   searchFeedback.textContent = "Следующий поиск будет быстрее.";
+  saveGame();
 });
 
 closeShopButton.addEventListener("click", () => {
@@ -410,6 +433,7 @@ repairButton.addEventListener("click", () => {
   renderTool();
   searchFeedback.textContent = "Инструмент отремонтирован.";
   updateActionAvailability();
+  saveGame();
 });
 
 restButton.addEventListener("click", () => {
@@ -427,6 +451,7 @@ restButton.addEventListener("click", () => {
     searchProgress.hidden = true;
     searchProgress.textContent = "Идёт поиск…";
     updateActionAvailability();
+    saveGame();
   }, REST_DURATION);
   updateActionAvailability();
 });
@@ -469,6 +494,7 @@ searchButton.addEventListener("click", () => {
     activeActionTimer = null;
     updateActionAvailability();
     searchProgress.hidden = true;
+    saveGame();
   }, searchDuration);
   updateActionAvailability();
 });
@@ -505,6 +531,7 @@ resetButton.addEventListener("click", () => {
   searchFeedback.textContent = "";
   renderVaseInventory();
   updateActionAvailability();
+  saveGame();
 });
 
 renderVaseInventory();
