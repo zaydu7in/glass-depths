@@ -124,6 +124,35 @@ let lastSelectedVaseButton = null;
 let selectedVase = null;
 let selectedRarity = "all";
 
+function restoreGame() {
+  const savedState = JSON.parse(localStorage.getItem(SAVE_KEY));
+  if (!savedState) {
+    return;
+  }
+
+  foundVases.push(...savedState.foundVases);
+  energy = savedState.energy;
+  maxEnergy = savedState.maxEnergy;
+  currentToolDurability = savedState.currentToolDurability;
+  foundShards = savedState.foundShards;
+  coins = savedState.coins;
+  searchAttempts = savedState.searchAttempts;
+  energyCapacityLevel = savedState.energyCapacityLevel;
+  vaseChanceLevel = savedState.vaseChanceLevel;
+  searchSpeedLevel = savedState.searchSpeedLevel;
+  vaseFindChance = savedState.vaseFindChance;
+  searchDuration = savedState.searchDuration;
+  vaseCount.textContent = String(foundVases.length);
+  shardCount.textContent = String(foundShards);
+  attemptCount.textContent = String(searchAttempts);
+  renderVaseInventory();
+  renderTool();
+  renderEnergy();
+  renderCoins();
+  updateUpgradeButtons();
+  updateActionAvailability();
+}
+
 function saveGame() {
   localStorage.setItem(SAVE_KEY, JSON.stringify({
     foundVases,
@@ -540,3 +569,4 @@ renderEnergy();
 renderCoins();
 updateUpgradeButtons();
 updateActionAvailability();
+restoreGame();
