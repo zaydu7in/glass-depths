@@ -44,6 +44,7 @@ const vaseChanceUpgradeSummary = document.getElementById("vase-chance-upgrade-su
 const searchSpeedUpgradeSummary = document.getElementById("search-speed-upgrade-summary");
 
 const SAVE_KEY = "glass-depths-save";
+const SAVE_VERSION = 1;
 
 const STARTING_TOOL = {
   name: "Шахтёрская кирка",
@@ -124,8 +125,68 @@ let lastSelectedVaseButton = null;
 let selectedVase = null;
 let selectedRarity = "all";
 
+function isNumberInRange(value, minimum, maximum) {
+  return typeof value === "number"
+    && Number.isFinite(value)
+    && value >= minimum
+    && value <= maximum;
+}
+
+function isWholeNumberInRange(value, minimum, maximum) {
+  return Number.isSafeInteger(value) && value >= minimum && value <= maximum;
+}
+
+function isValidSavedVase(vase) {
+  return typeof vase === "object"
+    && vase !== null
+    && VASE_TYPES.includes(vase.type)
+    && Object.hasOwn(VASE_RARITY_LABELS, vase.rarity);
+}
+
+function validateSavedState(savedState) {
+  if (
+    typeof savedState !== "object"
+    || savedState === null
+    || Array.isArray(savedState)
+    || savedState.version !== SAVE_VERSION
+    || !Array.isArray(savedState.foundVases)
+    || !savedState.foundVases.every(isValidSavedVase)
+    || !isWholeNumberInRange(savedState.energyCapacityLevel, 0, UPGRADE_MAX_LEVEL)
+    || !isWholeNumberInRange(savedState.vaseChanceLevel, 0, UPGRADE_MAX_LEVEL)
+    || !isWholeNumberInRange(savedState.searchSpeedLevel, 0, UPGRADE_MAX_LEVEL)
+    || !isWholeNumberInRange(savedState.currentToolDurability, 0, STARTING_TOOL.durability)
+    || !isWholeNumberInRange(savedState.foundShards, 0, Number.MAX_SAFE_INTEGER)
+    || !isWholeNumberInRange(savedState.coins, 0, Number.MAX_SAFE_INTEGER)
+    || !isWholeNumberInRange(savedState.searchAttempts, 0, Number.MAX_SAFE_INTEGER)
+  ) {
+    return null;
+  }
+
+  const expectedMaxEnergy = STARTING_ENERGY
+    + savedState.energyCapacityLevel * ENERGY_CAPACITY_INCREASE;
+  const expectedVaseFindChance = Math.min(
+    MAX_VASE_FIND_CHANCE,
+    STARTING_VASE_FIND_CHANCE + savedState.vaseChanceLevel * VASE_CHANCE_INCREASE,
+  );
+  const expectedSearchDuration = Math.max(
+    MIN_SEARCH_DURATION,
+    SEARCH_DURATION - savedState.searchSpeedLevel * SEARCH_DURATION_REDUCTION,
+  );
+
+  if (
+    savedState.maxEnergy !== expectedMaxEnergy
+    || !isNumberInRange(savedState.energy, 0, expectedMaxEnergy)
+    || savedState.vaseFindChance !== expectedVaseFindChance
+    || savedState.searchDuration !== expectedSearchDuration
+  ) {
+    return null;
+  }
+
+  return savedState;
+}
+
 function restoreGame() {
-  const savedState = JSON.parse(localStorage.getItem(SAVE_KEY));
+  const savedState = validateSavedState(JSON.parse(localStorage.getItem(SAVE_KEY)));
   if (!savedState) {
     return;
   }
@@ -155,6 +216,7 @@ function restoreGame() {
 
 function saveGame() {
   localStorage.setItem(SAVE_KEY, JSON.stringify({
+    version: SAVE_VERSION,
     foundVases,
     energy,
     maxEnergy,
