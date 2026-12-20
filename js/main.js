@@ -185,9 +185,34 @@ function validateSavedState(savedState) {
   return savedState;
 }
 
+function showStorageProblem(message) {
+  searchFeedback.textContent = message;
+}
+
 function restoreGame() {
-  const savedState = validateSavedState(JSON.parse(localStorage.getItem(SAVE_KEY)));
+  let storedSave;
+  try {
+    storedSave = localStorage.getItem(SAVE_KEY);
+  } catch {
+    showStorageProblem("Хранилище браузера недоступно. Можно продолжить, но прогресс не сохранится.");
+    return;
+  }
+
+  if (!storedSave) {
+    return;
+  }
+
+  let parsedSave;
+  try {
+    parsedSave = JSON.parse(storedSave);
+  } catch {
+    showStorageProblem("Сохранение повреждено. Экспедиция начата без него.");
+    return;
+  }
+
+  const savedState = validateSavedState(parsedSave);
   if (!savedState) {
+    showStorageProblem("Сохранение не поддерживается или содержит неверные данные. Экспедиция начата без него.");
     return;
   }
 
@@ -215,21 +240,25 @@ function restoreGame() {
 }
 
 function saveGame() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify({
-    version: SAVE_VERSION,
-    foundVases,
-    energy,
-    maxEnergy,
-    currentToolDurability,
-    foundShards,
-    coins,
-    searchAttempts,
-    energyCapacityLevel,
-    vaseChanceLevel,
-    searchSpeedLevel,
-    vaseFindChance,
-    searchDuration,
-  }));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      version: SAVE_VERSION,
+      foundVases,
+      energy,
+      maxEnergy,
+      currentToolDurability,
+      foundShards,
+      coins,
+      searchAttempts,
+      energyCapacityLevel,
+      vaseChanceLevel,
+      searchSpeedLevel,
+      vaseFindChance,
+      searchDuration,
+    }));
+  } catch {
+    showStorageProblem("Хранилище браузера недоступно. Можно продолжить, но прогресс не сохранится.");
+  }
 }
 
 function renderTool() {
