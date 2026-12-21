@@ -6,6 +6,7 @@ const expeditionTitle = document.getElementById("expedition-title");
 const startButton = document.getElementById("start-expedition");
 const searchButton = document.getElementById("search-vase");
 const resetButton = document.getElementById("reset-expedition");
+const exportSaveButton = document.getElementById("export-save");
 const restButton = document.getElementById("rest");
 const repairButton = document.getElementById("repair-tool");
 const sortInventoryButton = document.getElementById("sort-inventory");
@@ -239,26 +240,43 @@ function restoreGame() {
   updateActionAvailability();
 }
 
+function getSaveState() {
+  return {
+    version: SAVE_VERSION,
+    foundVases,
+    energy,
+    maxEnergy,
+    currentToolDurability,
+    foundShards,
+    coins,
+    searchAttempts,
+    energyCapacityLevel,
+    vaseChanceLevel,
+    searchSpeedLevel,
+    vaseFindChance,
+    searchDuration,
+  };
+}
+
 function saveGame() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
-      version: SAVE_VERSION,
-      foundVases,
-      energy,
-      maxEnergy,
-      currentToolDurability,
-      foundShards,
-      coins,
-      searchAttempts,
-      energyCapacityLevel,
-      vaseChanceLevel,
-      searchSpeedLevel,
-      vaseFindChance,
-      searchDuration,
-    }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(getSaveState()));
   } catch {
     showStorageProblem("Хранилище браузера недоступно. Можно продолжить, но прогресс не сохранится.");
   }
+}
+
+function exportSave() {
+  const saveFile = new Blob([JSON.stringify(getSaveState(), null, 2)], {
+    type: "application/json",
+  });
+  const downloadUrl = URL.createObjectURL(saveFile);
+  const downloadLink = document.createElement("a");
+  downloadLink.href = downloadUrl;
+  downloadLink.download = "glass-depths-save.json";
+  downloadLink.click();
+  URL.revokeObjectURL(downloadUrl);
+  searchFeedback.textContent = "Сохранение скачано в JSON.";
 }
 
 function renderTool() {
@@ -618,6 +636,8 @@ searchButton.addEventListener("click", () => {
   }, searchDuration);
   updateActionAvailability();
 });
+
+exportSaveButton.addEventListener("click", exportSave);
 
 resetButton.addEventListener("click", () => {
   clearTimeout(activeActionTimer);
