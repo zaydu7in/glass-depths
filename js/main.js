@@ -7,6 +7,8 @@ const startButton = document.getElementById("start-expedition");
 const searchButton = document.getElementById("search-vase");
 const resetButton = document.getElementById("reset-expedition");
 const exportSaveButton = document.getElementById("export-save");
+const importSaveButton = document.getElementById("import-save");
+const importSaveFileInput = document.getElementById("import-save-file");
 const restButton = document.getElementById("rest");
 const repairButton = document.getElementById("repair-tool");
 const sortInventoryButton = document.getElementById("sort-inventory");
@@ -190,6 +192,38 @@ function showStorageProblem(message) {
   searchFeedback.textContent = message;
 }
 
+function applySavedState(savedState) {
+  clearTimeout(activeActionTimer);
+  activeActionTimer = null;
+  searchProgress.hidden = true;
+  searchProgress.textContent = "Идёт поиск…";
+  foundVases.splice(0, foundVases.length, ...savedState.foundVases);
+  energy = savedState.energy;
+  maxEnergy = savedState.maxEnergy;
+  currentToolDurability = savedState.currentToolDurability;
+  foundShards = savedState.foundShards;
+  coins = savedState.coins;
+  searchAttempts = savedState.searchAttempts;
+  energyCapacityLevel = savedState.energyCapacityLevel;
+  vaseChanceLevel = savedState.vaseChanceLevel;
+  searchSpeedLevel = savedState.searchSpeedLevel;
+  vaseFindChance = savedState.vaseFindChance;
+  searchDuration = savedState.searchDuration;
+  vaseDetails.hidden = true;
+  closeRareSaleConfirmation();
+  lastSelectedVaseButton = null;
+  selectedVase = null;
+  vaseCount.textContent = String(foundVases.length);
+  shardCount.textContent = String(foundShards);
+  attemptCount.textContent = String(searchAttempts);
+  renderVaseInventory();
+  renderTool();
+  renderEnergy();
+  renderCoins();
+  updateUpgradeButtons();
+  updateActionAvailability();
+}
+
 function restoreGame() {
   let storedSave;
   try {
@@ -217,27 +251,7 @@ function restoreGame() {
     return;
   }
 
-  foundVases.push(...savedState.foundVases);
-  energy = savedState.energy;
-  maxEnergy = savedState.maxEnergy;
-  currentToolDurability = savedState.currentToolDurability;
-  foundShards = savedState.foundShards;
-  coins = savedState.coins;
-  searchAttempts = savedState.searchAttempts;
-  energyCapacityLevel = savedState.energyCapacityLevel;
-  vaseChanceLevel = savedState.vaseChanceLevel;
-  searchSpeedLevel = savedState.searchSpeedLevel;
-  vaseFindChance = savedState.vaseFindChance;
-  searchDuration = savedState.searchDuration;
-  vaseCount.textContent = String(foundVases.length);
-  shardCount.textContent = String(foundShards);
-  attemptCount.textContent = String(searchAttempts);
-  renderVaseInventory();
-  renderTool();
-  renderEnergy();
-  renderCoins();
-  updateUpgradeButtons();
-  updateActionAvailability();
+  applySavedState(savedState);
 }
 
 function getSaveState() {
@@ -277,6 +291,29 @@ function exportSave() {
   downloadLink.click();
   URL.revokeObjectURL(downloadUrl);
   searchFeedback.textContent = "Сохранение скачано в JSON.";
+}
+
+async function importSaveFile() {
+  const [file] = importSaveFileInput.files;
+  if (!file) {
+    return;
+  }
+
+  try {
+    const importedState = validateSavedState(JSON.parse(await file.text()));
+    if (!importedState) {
+      searchFeedback.textContent = "Файл сохранения не поддерживается или содержит неверные данные.";
+      return;
+    }
+
+    applySavedState(importedState);
+    saveGame();
+    searchFeedback.textContent = "Сохранение импортировано.";
+  } catch {
+    searchFeedback.textContent = "Файл сохранения не удалось прочитать.";
+  } finally {
+    importSaveFileInput.value = "";
+  }
 }
 
 function renderTool() {
@@ -638,6 +675,8 @@ searchButton.addEventListener("click", () => {
 });
 
 exportSaveButton.addEventListener("click", exportSave);
+importSaveButton.addEventListener("click", () => importSaveFileInput.click());
+importSaveFileInput.addEventListener("change", importSaveFile);
 
 resetButton.addEventListener("click", () => {
   clearTimeout(activeActionTimer);
