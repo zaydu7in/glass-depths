@@ -6,6 +6,11 @@ const expeditionTitle = document.getElementById("expedition-title");
 const startButton = document.getElementById("start-expedition");
 const searchButton = document.getElementById("search-vase");
 const resetButton = document.getElementById("reset-expedition");
+const resetPersistentProgressButton = document.getElementById("reset-persistent-progress");
+const persistentResetConfirmation = document.getElementById("persistent-reset-confirmation");
+const persistentResetTitle = document.getElementById("persistent-reset-title");
+const confirmPersistentResetButton = document.getElementById("confirm-persistent-reset");
+const cancelPersistentResetButton = document.getElementById("cancel-persistent-reset");
 const exportSaveButton = document.getElementById("export-save");
 const importSaveButton = document.getElementById("import-save");
 const importSaveFileInput = document.getElementById("import-save-file");
@@ -678,7 +683,7 @@ exportSaveButton.addEventListener("click", exportSave);
 importSaveButton.addEventListener("click", () => importSaveFileInput.click());
 importSaveFileInput.addEventListener("change", importSaveFile);
 
-resetButton.addEventListener("click", () => {
+function resetExpedition(shouldSave = true) {
   clearTimeout(activeActionTimer);
   activeActionTimer = null;
   searchProgress.hidden = true;
@@ -710,7 +715,36 @@ resetButton.addEventListener("click", () => {
   searchFeedback.textContent = "";
   renderVaseInventory();
   updateActionAvailability();
-  saveGame();
+  if (shouldSave) {
+    saveGame();
+  }
+}
+
+function closePersistentResetConfirmation() {
+  persistentResetConfirmation.hidden = true;
+}
+
+resetButton.addEventListener("click", () => resetExpedition());
+
+resetPersistentProgressButton.addEventListener("click", () => {
+  persistentResetConfirmation.hidden = false;
+  persistentResetTitle.focus();
+});
+
+cancelPersistentResetButton.addEventListener("click", () => {
+  closePersistentResetConfirmation();
+  resetPersistentProgressButton.focus();
+});
+
+confirmPersistentResetButton.addEventListener("click", () => {
+  closePersistentResetConfirmation();
+  resetExpedition(false);
+  try {
+    localStorage.removeItem(SAVE_KEY);
+    searchFeedback.textContent = "Сохранённый прогресс очищен.";
+  } catch {
+    showStorageProblem("Экспедиция сброшена, но хранилище браузера недоступно: сохранение не удалось удалить.");
+  }
 });
 
 renderVaseInventory();

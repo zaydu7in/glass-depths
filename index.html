@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="intro">
-      <p class="intro__day">День 46 из 70</p>
+      <p class="intro__day">День 47 из 70</p>
       <div id="intro-screen">
         <img class="intro__vase" src="assets/images/vase.svg" alt="" width="104" height="144">
         <p class="intro__eyebrow">Маленькая история о хрупких находках</p>
@@ -37,6 +37,13 @@
         <button class="action-button action-button--secondary" id="rest" type="button">Отдохнуть (+4 энергии)</button>
         <button class="action-button action-button--secondary" id="repair-tool" type="button">Починить кирку (3 осколка)</button>
         <button class="action-button action-button--secondary" id="reset-expedition" type="button">Сбросить экспедицию</button>
+        <button class="action-button action-button--secondary" id="reset-persistent-progress" type="button">Очистить сохранённый прогресс</button>
+        <section id="persistent-reset-confirmation" class="intro__goal" aria-labelledby="persistent-reset-title" hidden>
+          <h2 id="persistent-reset-title" tabindex="-1">Очистить сохранённый прогресс?</h2>
+          <p>Экспедиция вернётся к началу, а сохранение в браузере будет удалено.</p>
+          <button class="action-button" id="confirm-persistent-reset" type="button">Очистить прогресс</button>
+          <button class="action-button action-button--secondary" id="cancel-persistent-reset" type="button">Отменить</button>
+        </section>
         <button class="action-button action-button--secondary" id="export-save" type="button">Скачать сохранение</button>
         <button class="action-button action-button--secondary" id="import-save" type="button">Загрузить сохранение</button>
         <input id="import-save-file" type="file" accept="application/json,.json" hidden>
