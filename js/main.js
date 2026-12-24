@@ -50,6 +50,8 @@ const upgradeSearchSpeedButton = document.getElementById("upgrade-search-speed")
 const energyUpgradeSummary = document.getElementById("energy-upgrade-summary");
 const vaseChanceUpgradeSummary = document.getElementById("vase-chance-upgrade-summary");
 const searchSpeedUpgradeSummary = document.getElementById("search-speed-upgrade-summary");
+const selectedLocationName = document.getElementById("selected-location");
+const locationButtons = document.querySelectorAll("[data-location]");
 
 const SAVE_KEY = "glass-depths-save";
 const SAVE_VERSION = 1;
@@ -115,6 +117,12 @@ const VASE_TYPES = [
   "Каплевидная стеклянная ваза",
 ];
 
+const EXPEDITION_LOCATIONS = {
+  "crystal-shaft": "Кристальная шахта",
+  "misty-gallery": "Туманная галерея",
+};
+const DEFAULT_LOCATION = "crystal-shaft";
+
 const foundVases = [];
 let energy = STARTING_ENERGY;
 let maxEnergy = STARTING_ENERGY;
@@ -132,6 +140,7 @@ let isInventorySortedByRarity = false;
 let lastSelectedVaseButton = null;
 let selectedVase = null;
 let selectedRarity = "all";
+let selectedLocation = DEFAULT_LOCATION;
 
 function isNumberInRange(value, minimum, maximum) {
   return typeof value === "number"
@@ -159,6 +168,8 @@ function validateSavedState(savedState) {
     || savedState.version !== SAVE_VERSION
     || !Array.isArray(savedState.foundVases)
     || !savedState.foundVases.every(isValidSavedVase)
+    || (savedState.selectedLocation !== undefined
+      && !Object.hasOwn(EXPEDITION_LOCATIONS, savedState.selectedLocation))
     || !isWholeNumberInRange(savedState.energyCapacityLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.vaseChanceLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.searchSpeedLevel, 0, UPGRADE_MAX_LEVEL)
@@ -197,6 +208,15 @@ function showStorageProblem(message) {
   searchFeedback.textContent = message;
 }
 
+function renderLocation() {
+  selectedLocationName.textContent = EXPEDITION_LOCATIONS[selectedLocation];
+  for (const button of locationButtons) {
+    const isSelected = button.dataset.location === selectedLocation;
+    button.setAttribute("aria-pressed", String(isSelected));
+    button.disabled = activeActionTimer !== null;
+  }
+}
+
 function applySavedState(savedState) {
   clearTimeout(activeActionTimer);
   activeActionTimer = null;
@@ -214,6 +234,7 @@ function applySavedState(savedState) {
   searchSpeedLevel = savedState.searchSpeedLevel;
   vaseFindChance = savedState.vaseFindChance;
   searchDuration = savedState.searchDuration;
+  selectedLocation = savedState.selectedLocation ?? DEFAULT_LOCATION;
   vaseDetails.hidden = true;
   closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
@@ -225,6 +246,7 @@ function applySavedState(savedState) {
   renderTool();
   renderEnergy();
   renderCoins();
+  renderLocation();
   updateUpgradeButtons();
   updateActionAvailability();
 }
@@ -274,6 +296,7 @@ function getSaveState() {
     searchSpeedLevel,
     vaseFindChance,
     searchDuration,
+    selectedLocation,
   };
 }
 
@@ -360,6 +383,7 @@ function updateUpgradeButtons() {
 }
 
 function updateActionAvailability() {
+  renderLocation();
   const searchUnavailable = activeActionTimer !== null || energy < SEARCH_ENERGY_COST || currentToolDurability <= 0;
   searchButton.disabled = searchUnavailable;
   searchButton.setAttribute("aria-disabled", String(searchUnavailable));
@@ -679,6 +703,19 @@ searchButton.addEventListener("click", () => {
   updateActionAvailability();
 });
 
+for (const button of locationButtons) {
+  button.addEventListener("click", () => {
+    if (activeActionTimer !== null) {
+      return;
+    }
+
+    selectedLocation = button.dataset.location;
+    renderLocation();
+    searchFeedback.textContent = `Выбрана локация: ${EXPEDITION_LOCATIONS[selectedLocation]}.`;
+    saveGame();
+  });
+}
+
 exportSaveButton.addEventListener("click", exportSave);
 importSaveButton.addEventListener("click", () => importSaveFileInput.click());
 importSaveFileInput.addEventListener("change", importSaveFile);
@@ -695,6 +732,7 @@ function resetExpedition(shouldSave = true) {
   vaseFindChance = STARTING_VASE_FIND_CHANCE;
   searchSpeedLevel = 0;
   searchDuration = SEARCH_DURATION;
+  selectedLocation = DEFAULT_LOCATION;
   updateUpgradeButtons();
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
@@ -751,6 +789,7 @@ renderVaseInventory();
 renderTool();
 renderEnergy();
 renderCoins();
+renderLocation();
 updateUpgradeButtons();
 updateActionAvailability();
 restoreGame();
