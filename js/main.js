@@ -52,6 +52,7 @@ const vaseChanceUpgradeSummary = document.getElementById("vase-chance-upgrade-su
 const searchSpeedUpgradeSummary = document.getElementById("search-speed-upgrade-summary");
 const selectedLocationName = document.getElementById("selected-location");
 const locationButtons = document.querySelectorAll("[data-location]");
+const unlockMistyGalleryButton = document.getElementById("unlock-misty-gallery");
 
 const SAVE_KEY = "glass-depths-save";
 const SAVE_VERSION = 1;
@@ -122,6 +123,7 @@ const EXPEDITION_LOCATIONS = {
   "misty-gallery": "Туманная галерея",
 };
 const DEFAULT_LOCATION = "crystal-shaft";
+const MISTY_GALLERY_UNLOCK_COST = 6;
 
 const foundVases = [];
 let energy = STARTING_ENERGY;
@@ -141,6 +143,7 @@ let lastSelectedVaseButton = null;
 let selectedVase = null;
 let selectedRarity = "all";
 let selectedLocation = DEFAULT_LOCATION;
+let isMistyGalleryUnlocked = false;
 
 function isNumberInRange(value, minimum, maximum) {
   return typeof value === "number"
@@ -170,6 +173,8 @@ function validateSavedState(savedState) {
     || !savedState.foundVases.every(isValidSavedVase)
     || (savedState.selectedLocation !== undefined
       && !Object.hasOwn(EXPEDITION_LOCATIONS, savedState.selectedLocation))
+    || (savedState.isMistyGalleryUnlocked !== undefined
+      && typeof savedState.isMistyGalleryUnlocked !== "boolean")
     || !isWholeNumberInRange(savedState.energyCapacityLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.vaseChanceLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.searchSpeedLevel, 0, UPGRADE_MAX_LEVEL)
@@ -211,10 +216,17 @@ function showStorageProblem(message) {
 function renderLocation() {
   selectedLocationName.textContent = EXPEDITION_LOCATIONS[selectedLocation];
   for (const button of locationButtons) {
+    const isMistyGallery = button.dataset.location === "misty-gallery";
     const isSelected = button.dataset.location === selectedLocation;
     button.setAttribute("aria-pressed", String(isSelected));
-    button.disabled = activeActionTimer !== null;
+    button.disabled = activeActionTimer !== null || (isMistyGallery && !isMistyGalleryUnlocked);
+    button.textContent = isMistyGallery && !isMistyGalleryUnlocked
+      ? "Туманная галерея (закрыта)"
+      : EXPEDITION_LOCATIONS[button.dataset.location];
   }
+
+  unlockMistyGalleryButton.hidden = isMistyGalleryUnlocked;
+  unlockMistyGalleryButton.disabled = activeActionTimer !== null || coins < MISTY_GALLERY_UNLOCK_COST;
 }
 
 function applySavedState(savedState) {
@@ -235,6 +247,10 @@ function applySavedState(savedState) {
   vaseFindChance = savedState.vaseFindChance;
   searchDuration = savedState.searchDuration;
   selectedLocation = savedState.selectedLocation ?? DEFAULT_LOCATION;
+  isMistyGalleryUnlocked = savedState.isMistyGalleryUnlocked ?? false;
+  if (selectedLocation === "misty-gallery" && !isMistyGalleryUnlocked) {
+    selectedLocation = DEFAULT_LOCATION;
+  }
   vaseDetails.hidden = true;
   closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
@@ -297,6 +313,7 @@ function getSaveState() {
     vaseFindChance,
     searchDuration,
     selectedLocation,
+    isMistyGalleryUnlocked,
   };
 }
 
@@ -352,6 +369,7 @@ function renderTool() {
 function renderCoins() {
   coinCount.textContent = String(coins);
   shopCoinCount.textContent = String(coins);
+  renderLocation();
 }
 
 function renderEnergy() {
@@ -709,12 +727,28 @@ for (const button of locationButtons) {
       return;
     }
 
+    if (button.dataset.location === "misty-gallery" && !isMistyGalleryUnlocked) {
+      return;
+    }
+
     selectedLocation = button.dataset.location;
     renderLocation();
     searchFeedback.textContent = `Выбрана локация: ${EXPEDITION_LOCATIONS[selectedLocation]}.`;
     saveGame();
   });
 }
+
+unlockMistyGalleryButton.addEventListener("click", () => {
+  if (activeActionTimer !== null || isMistyGalleryUnlocked || coins < MISTY_GALLERY_UNLOCK_COST) {
+    return;
+  }
+
+  coins -= MISTY_GALLERY_UNLOCK_COST;
+  isMistyGalleryUnlocked = true;
+  renderCoins();
+  searchFeedback.textContent = "Туманная галерея открыта.";
+  saveGame();
+});
 
 exportSaveButton.addEventListener("click", exportSave);
 importSaveButton.addEventListener("click", () => importSaveFileInput.click());
@@ -733,6 +767,7 @@ function resetExpedition(shouldSave = true) {
   searchSpeedLevel = 0;
   searchDuration = SEARCH_DURATION;
   selectedLocation = DEFAULT_LOCATION;
+  isMistyGalleryUnlocked = false;
   updateUpgradeButtons();
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
