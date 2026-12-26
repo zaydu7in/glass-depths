@@ -124,6 +124,21 @@ const EXPEDITION_LOCATIONS = {
 };
 const DEFAULT_LOCATION = "crystal-shaft";
 const MISTY_GALLERY_UNLOCK_COST = 6;
+const LOCATION_FIND_TABLES = {
+  "crystal-shaft": {
+    vaseChanceBonus: 0,
+    shardChance: 0.15,
+    vaseTypes: VASE_TYPES,
+  },
+  "misty-gallery": {
+    vaseChanceBonus: -0.1,
+    shardChance: 0.25,
+    vaseTypes: [
+      "Цилиндрическая стеклянная ваза",
+      "Каплевидная стеклянная ваза",
+    ],
+  },
+};
 
 const foundVases = [];
 let energy = STARTING_ENERGY;
@@ -436,6 +451,10 @@ function updateActionAvailability() {
   }
 }
 
+function getLocationFindTable(location = selectedLocation) {
+  return LOCATION_FIND_TABLES[location] ?? LOCATION_FIND_TABLES[DEFAULT_LOCATION];
+}
+
 function getVaseSalePrice(type, rarity) {
   return ECONOMY.vaseTypeSalePrices[type] + ECONOMY.raritySaleBonuses[rarity];
 }
@@ -698,14 +717,19 @@ searchButton.addEventListener("click", () => {
   activeActionTimer = setTimeout(() => {
     searchAttempts += 1;
     attemptCount.textContent = String(searchAttempts);
+    const findTable = getLocationFindTable();
+    const locationVaseChance = Math.max(0, Math.min(1, vaseFindChance + findTable.vaseChanceBonus));
+    const shardThreshold = Math.min(1, locationVaseChance + findTable.shardChance);
     const searchRoll = Math.random();
-    if (searchRoll < vaseFindChance) {
-      const vaseType = VASE_TYPES[Math.floor(Math.random() * VASE_TYPES.length)];
+    if (searchRoll < locationVaseChance) {
+      const vaseType = findTable.vaseTypes[
+        Math.floor(Math.random() * findTable.vaseTypes.length)
+      ];
       foundVases.push({ type: vaseType, rarity: rollVaseRarity() });
       vaseCount.textContent = String(foundVases.length);
       renderVaseInventory();
       searchFeedback.textContent = `Последняя находка — ${vaseType} № ${foundVases.length}.`;
-    } else if (searchRoll < vaseFindChance + SHARD_FIND_CHANCE) {
+    } else if (searchRoll < shardThreshold) {
       const shards = 1 + Math.floor(Math.random() * 3);
       foundShards += shards;
       shardCount.textContent = String(foundShards);
