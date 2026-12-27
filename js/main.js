@@ -31,6 +31,8 @@ const attemptCount = document.getElementById("attempt-count");
 const searchFeedback = document.getElementById("search-feedback");
 const searchProgress = document.getElementById("search-progress");
 const actionHint = document.getElementById("action-hint");
+const expeditionJournal = document.getElementById("expedition-journal");
+const journalEmptyState = document.getElementById("journal-empty");
 const vaseDetails = document.getElementById("vase-details");
 const vaseDetailsTitle = document.getElementById("vase-details-title");
 const vaseDetailsText = document.getElementById("vase-details-text");
@@ -124,6 +126,7 @@ const EXPEDITION_LOCATIONS = {
 };
 const DEFAULT_LOCATION = "crystal-shaft";
 const MISTY_GALLERY_UNLOCK_COST = 6;
+const MAX_JOURNAL_ENTRIES = 20;
 const LOCATION_FIND_TABLES = {
   "crystal-shaft": {
     vaseChanceBonus: 0,
@@ -159,6 +162,7 @@ let selectedVase = null;
 let selectedRarity = "all";
 let selectedLocation = DEFAULT_LOCATION;
 let isMistyGalleryUnlocked = false;
+const recentSearchResults = [];
 
 function isNumberInRange(value, minimum, maximum) {
   return typeof value === "number"
@@ -190,6 +194,10 @@ function validateSavedState(savedState) {
       && !Object.hasOwn(EXPEDITION_LOCATIONS, savedState.selectedLocation))
     || (savedState.isMistyGalleryUnlocked !== undefined
       && typeof savedState.isMistyGalleryUnlocked !== "boolean")
+    || (savedState.recentSearchResults !== undefined
+      && (!Array.isArray(savedState.recentSearchResults)
+        || savedState.recentSearchResults.length > MAX_JOURNAL_ENTRIES
+        || !savedState.recentSearchResults.every((entry) => typeof entry === "string")))
     || !isWholeNumberInRange(savedState.energyCapacityLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.vaseChanceLevel, 0, UPGRADE_MAX_LEVEL)
     || !isWholeNumberInRange(savedState.searchSpeedLevel, 0, UPGRADE_MAX_LEVEL)
@@ -226,6 +234,22 @@ function validateSavedState(savedState) {
 
 function showStorageProblem(message) {
   searchFeedback.textContent = message;
+}
+
+function renderJournal() {
+  expeditionJournal.replaceChildren();
+  journalEmptyState.hidden = recentSearchResults.length > 0;
+  for (const entry of recentSearchResults) {
+    const item = document.createElement("li");
+    item.textContent = entry;
+    expeditionJournal.append(item);
+  }
+}
+
+function addJournalEntry(entry) {
+  recentSearchResults.unshift(entry);
+  recentSearchResults.length = Math.min(recentSearchResults.length, MAX_JOURNAL_ENTRIES);
+  renderJournal();
 }
 
 function renderLocation() {
@@ -266,6 +290,7 @@ function applySavedState(savedState) {
   if (selectedLocation === "misty-gallery" && !isMistyGalleryUnlocked) {
     selectedLocation = DEFAULT_LOCATION;
   }
+  recentSearchResults.splice(0, recentSearchResults.length, ...(savedState.recentSearchResults ?? []));
   vaseDetails.hidden = true;
   closeRareSaleConfirmation();
   lastSelectedVaseButton = null;
@@ -278,6 +303,7 @@ function applySavedState(savedState) {
   renderEnergy();
   renderCoins();
   renderLocation();
+  renderJournal();
   updateUpgradeButtons();
   updateActionAvailability();
 }
@@ -329,6 +355,7 @@ function getSaveState() {
     searchDuration,
     selectedLocation,
     isMistyGalleryUnlocked,
+    recentSearchResults,
   };
 }
 
@@ -721,6 +748,7 @@ searchButton.addEventListener("click", () => {
     const locationVaseChance = Math.max(0, Math.min(1, vaseFindChance + findTable.vaseChanceBonus));
     const shardThreshold = Math.min(1, locationVaseChance + findTable.shardChance);
     const searchRoll = Math.random();
+    let journalEntry;
     if (searchRoll < locationVaseChance) {
       const vaseType = findTable.vaseTypes[
         Math.floor(Math.random() * findTable.vaseTypes.length)
@@ -728,15 +756,19 @@ searchButton.addEventListener("click", () => {
       foundVases.push({ type: vaseType, rarity: rollVaseRarity() });
       vaseCount.textContent = String(foundVases.length);
       renderVaseInventory();
+      journalEntry = `Найдена ваза: ${vaseType}.`;
       searchFeedback.textContent = `Последняя находка — ${vaseType} № ${foundVases.length}.`;
     } else if (searchRoll < shardThreshold) {
       const shards = 1 + Math.floor(Math.random() * 3);
       foundShards += shards;
       shardCount.textContent = String(foundShards);
+      journalEntry = `Найдены стеклянные осколки: +${shards}.`;
       searchFeedback.textContent = `Последняя находка: стеклянные осколки (+${shards}).`;
     } else {
+      journalEntry = "Поиск завершён без находок.";
       searchFeedback.textContent = "Поиск завершён: ничего не найдено. Попробуйте ещё раз.";
     }
+    addJournalEntry(journalEntry);
     activeActionTimer = null;
     updateActionAvailability();
     searchProgress.hidden = true;
@@ -792,6 +824,7 @@ function resetExpedition(shouldSave = true) {
   searchDuration = SEARCH_DURATION;
   selectedLocation = DEFAULT_LOCATION;
   isMistyGalleryUnlocked = false;
+  recentSearchResults.length = 0;
   updateUpgradeButtons();
   renderEnergy();
   currentToolDurability = STARTING_TOOL.durability;
@@ -811,6 +844,7 @@ function resetExpedition(shouldSave = true) {
   attemptCount.textContent = "0";
   searchFeedback.textContent = "";
   renderVaseInventory();
+  renderJournal();
   updateActionAvailability();
   if (shouldSave) {
     saveGame();
@@ -845,6 +879,7 @@ confirmPersistentResetButton.addEventListener("click", () => {
 });
 
 renderVaseInventory();
+renderJournal();
 renderTool();
 renderEnergy();
 renderCoins();

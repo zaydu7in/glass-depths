@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="intro">
-      <p class="intro__day">День 50 из 70</p>
+      <p class="intro__day">День 51 из 70</p>
       <div id="intro-screen">
         <img class="intro__vase" src="assets/images/vase.svg" alt="" width="104" height="144">
         <p class="intro__eyebrow">Маленькая история о хрупких находках</p>
@@ -58,6 +58,11 @@
         <p class="expedition__hint" id="action-hint" role="status" aria-live="polite"></p>
         <p class="expedition__progress" id="search-progress" hidden>Идёт поиск…</p>
         <p class="expedition__feedback" id="search-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section class="intro__goal" aria-labelledby="journal-title">
+          <h2 id="journal-title">Журнал экспедиции</h2>
+          <p id="journal-empty">Пока нет завершённых поисков.</p>
+          <ol id="expedition-journal"></ol>
+        </section>
         <section class="intro__goal" aria-labelledby="inventory-title">
           <h2 id="inventory-title">Инвентарь ваз</h2>
           <label class="inventory-filter" for="rarity-filter">Показать редкость:
