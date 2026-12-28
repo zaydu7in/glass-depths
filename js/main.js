@@ -25,6 +25,7 @@ const toolName = document.getElementById("tool-name");
 const toolDurability = document.getElementById("tool-durability");
 const vaseInventory = document.getElementById("vase-inventory");
 const inventoryEmptyState = document.getElementById("inventory-empty-state");
+const vaseCatalog = document.getElementById("vase-catalog");
 const shardCount = document.getElementById("shard-count");
 const coinCount = document.getElementById("coin-count");
 const attemptCount = document.getElementById("attempt-count");
@@ -510,6 +511,17 @@ function showVaseDetails(type, rarity, button) {
   vaseDetailsTitle.focus();
 }
 
+function renderVaseCatalog() {
+  vaseCatalog.replaceChildren();
+  for (const type of VASE_TYPES) {
+    for (const [rarity, label] of Object.entries(VASE_RARITY_LABELS)) {
+      const item = document.createElement("li");
+      item.textContent = `${type} — ${label}`;
+      vaseCatalog.append(item);
+    }
+  }
+}
+
 function renderVaseInventory() {
   const groups = new Map();
   for (const vase of foundVases) {
@@ -878,6 +890,7 @@ confirmPersistentResetButton.addEventListener("click", () => {
   }
 });
 
+renderVaseCatalog();
 renderVaseInventory();
 renderJournal();
 renderTool();
